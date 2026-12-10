@@ -153,6 +153,16 @@ def test_revoke_access_is_idempotent():
 
 
 @responses.activate
+def test_revoke_on_a_busy_lock_is_transient():
+    provider = make_provider()
+    ref = json.dumps([{"ID": LOCK_A, "passID": "111"}])
+    responses.delete(DELETE_URL, json={"errcode": -3038, "errmsg": "Lock is busy"})
+
+    with pytest.raises(LockOfflineError, match=r"\[-3038\]: Lock is busy"):
+        provider.revoke_access(ref)
+
+
+@responses.activate
 def test_grant_access_rejects_bad_window(window):
     provider = make_provider()
     starts_at, ends_at = window

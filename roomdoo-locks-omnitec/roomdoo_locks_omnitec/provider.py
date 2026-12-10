@@ -162,7 +162,8 @@ class OmnitecProvider(BaseLockProvider):
                 raise LockOfflineError(f"Gateway error [{errcode}]: {reason}")
             if errcode == -3036:
                 raise LockOfflineError(f"Lock is offline [{errcode}]: {reason}")
-            if errcode == -3037:
+            # -3037 is TTLock's "lock busy"; Rent&Pass also answers -3038 ("Lock is busy").
+            if errcode in (-3037, -3038):
                 raise LockOfflineError(f"Lock is busy [{errcode}]: {reason}")
             if errcode == -4043:
                 raise LockOperationError(f"Function not supported [{errcode}]: {reason}")
